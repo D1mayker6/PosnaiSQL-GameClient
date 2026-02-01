@@ -1,0 +1,9 @@
+{
+  "DataStream": "kUICHYZdYMrDItg4KdBvcQ==",
+  "InfoVault": "f41rJm0ZtSGprlHcQwlN3Q==",
+
+  "SqlConnection": "PosnaiSQL.db",
+
+  "ExportOptionsPath": "../Shared/Options",
+  "DatabaseImagesPath": "../Shared/Databases"
+}

@@ -1,0 +1,8 @@
+string tempDir = Path.GetTempPath();
+string[] files = Directory.GetFiles(tempDir, "ShowOptions_*.json");
+if (files.Length > 0)
+{
+    string latest = files.OrderByDescending(f => f).First();
+    string json = File.ReadAllText(latest);
+    var options = JsonConvert.DeserializeObject<List<ShowOptionDTO>>(json);
+}

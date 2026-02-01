@@ -1,0 +1,3 @@
+SELECT hero_name, hero_height;
+FROM superheroes
+ORDER BY height DESC
