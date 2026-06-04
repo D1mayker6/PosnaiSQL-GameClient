@@ -23,10 +23,5 @@ namespace LevelObjects
         {
             _sqlOperator = sqlOperator;
         }
-
-        public string PrintOperator()
-        {
-            return _sqlOperator;
-        }
     }
 }

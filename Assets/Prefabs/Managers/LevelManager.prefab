@@ -44,6 +44,6 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 3195f2adb0184af1adf09e606a18de64, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::Management.LevelManager
-  _sqlQueryParser: {fileID: 3722020740883820952, guid: e146f3bfa53f1304c8d7207214e83fb7, type: 3}
-  _sqlBricksManager: {fileID: 7249934715473655234, guid: eba3cf807af753b4984d20ea48893dd7, type: 3}
-  _constructorPrefab: {fileID: 1746731656212338370, guid: 318a35d9c141ef8438894b3c39eeb4a2, type: 3}
+  _sqlBricksManagerPrefab: {fileID: 7249934715473655234, guid: eba3cf807af753b4984d20ea48893dd7, type: 3}
+  _constructorCanvasPrefab: {fileID: 1362729454953237253, guid: 6f93f18bcbdba164caf0f3adc747f7ad, type: 3}
+  _gameSessionData: {fileID: 11400000, guid: b98d53d8b44f28a46ad6676dbc0f20c8, type: 2}

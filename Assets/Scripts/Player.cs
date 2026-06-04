@@ -1,5 +1,4 @@
 using System;
-using Management;
 using UnityEngine;
 
 public class Player : MonoBehaviour
@@ -23,6 +22,10 @@ public class Player : MonoBehaviour
     private Vector3 _spawnPoint;
 
     [SerializeField] private int _blocksCount;
+    [SerializeField] private int _attemptsCount;
+
+    private Management.SqlBricksManager _bricksManager;
+
     public int BlocksCount
     {
         get => _blocksCount;
@@ -32,8 +35,7 @@ public class Player : MonoBehaviour
             OnCountChanged?.Invoke();
         }
     }
-    [SerializeField] private int _attemptsCount;
-    
+
     private event Action OnDied;
     public event Action OnCountChanged;
 
@@ -43,15 +45,19 @@ public class Player : MonoBehaviour
         _animator = GetComponent<Animator>();
         _spriteRenderer = GetComponent<SpriteRenderer>();
         _spawnPoint = transform.position;
+        
         OnDied += BlocksNull;
         OnDied += SetSpawnPlayer;
+
+        _bricksManager = FindObjectOfType<Management.SqlBricksManager>();
     }
-    
+
     public void SubscribeOnDied(Action handler) => OnDied += handler;
 
     private void Update()
     {
         _isGrounded = Physics2D.OverlapCircle(_groundCheck.position, _groundCheckRadius, 1 << LayerMask.NameToLayer("Ground"));
+        
         if (Input.GetKeyDown(KeyCode.Space) && _isGrounded)
             _rb.AddForce(Vector2.up * _jumpForce, ForceMode2D.Impulse);
     }
@@ -60,12 +66,13 @@ public class Player : MonoBehaviour
     {
         _horizontalInput = Input.GetAxis("Horizontal");
         _rb.linearVelocity = new Vector2(_horizontalInput * _moveSpeed, _rb.linearVelocity.y);
-        if (_horizontalInput > 0 && _isRightMoving) 
+        
+        if (_horizontalInput > 0 && _isRightMoving)
             FlipWalkAnimation();
-    
+
         if (_horizontalInput < 0 && !_isRightMoving)
             FlipWalkAnimation();
-    
+
         _animator.SetFloat(_speedHash, Mathf.Abs(_horizontalInput));
         _animator.SetBool(_isMovingHash, Mathf.Abs(_horizontalInput) != 0);
         _animator.SetBool(_isGroundedHash, _isGrounded);
@@ -82,29 +89,23 @@ public class Player : MonoBehaviour
         switch (other.tag)
         {
             case "KillObject":
+                _attemptsCount++;
                 OnDied?.Invoke();
                 break;
             case "SqlOperator":
-                AllBlocksCollected();
+                BlocksCount++;
+                _bricksManager?.OnBrickCollected();
                 break;
         }
     }
 
     private void BlocksNull()
     {
-        BlocksCount = 0;;
+        BlocksCount = 0;
     }
 
     private void SetSpawnPlayer()
     {
         transform.position = _spawnPoint;
-    }
-
-    private void AllBlocksCollected()
-    {
-        BlocksCount += 1;
-        if(BlocksCount != SqlBricksManager.TotalCount)
-            return;
-        LevelManager.Instance.SetupConstructor();
     }
 }

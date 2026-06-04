@@ -156,6 +156,7 @@ RectTransform:
   - {fileID: 5024419857031503117}
   - {fileID: 9098783383321856138}
   - {fileID: 3871019657888969571}
+  - {fileID: 7641975369288532274}
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0, y: 0}
@@ -244,17 +245,11 @@ MonoBehaviour:
   _constructorPanel: {fileID: 7653614371303580105}
   _confirmButton: {fileID: 4115412312744143964}
   _pointDetector: {fileID: 2066542802754258427}
-  _option:
-    IdOption: 0
-    Location: 
-    Name: 
-    Condition: 
-    Query: 
-    Difficulty: 0
-    TimeLimitSeconds: 0
   _infoButton: {fileID: 8394430474554957540}
   _infoWindowPrefab: {fileID: 496279188736316892, guid: 2d216aa54311b5e4ebe3b1dc7a7bd7a2, type: 3}
   _timerConstructor: {fileID: 6238009656528068779}
+  _gameSessionData: {fileID: 11400000, guid: b98d53d8b44f28a46ad6676dbc0f20c8, type: 2}
+  _constructorHelperPrefab: {fileID: -1235234710955702522, guid: f91136b610e29744da549ece8ba0f327, type: 3}
 --- !u!1 &1514602957202368120
 GameObject:
   m_ObjectHideFlags: 0
@@ -315,7 +310,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Text
   m_Material: {fileID: 0}
   m_Color: {r: 1, g: 1, b: 1, a: 1}
-  m_RaycastTarget: 1
+  m_RaycastTarget: 0
   m_RaycastPadding: {x: 0, y: 0, z: 0, w: 0}
   m_Maskable: 1
   m_OnCullStateChanged:
@@ -348,6 +343,51 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::TimerConstructor
   _timer: 0
+--- !u!1 &1629076940466713840
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 7641975369288532274}
+  - component: {fileID: 2033738556325751398}
+  m_Layer: 0
+  m_Name: StatisticSender
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &7641975369288532274
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1629076940466713840}
+  serializedVersion: 2
+  m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
+  m_LocalPosition: {x: -17.338501, y: 239.02698, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 5866865545513402058}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &2033738556325751398
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1629076940466713840}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: ce73f533180c53a4e928cdd4117d0429, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::StatisticManagement.StatisticSender
+  _gameSessionData: {fileID: 11400000, guid: b98d53d8b44f28a46ad6676dbc0f20c8, type: 2}
 --- !u!1 &1866929170130603834
 GameObject:
   m_ObjectHideFlags: 0
@@ -480,8 +520,6 @@ GameObject:
   - component: {fileID: 4069765832814736171}
   - component: {fileID: 4198700672885622378}
   - component: {fileID: 4246968821193567541}
-  - component: {fileID: 4514509887274516721}
-  - component: {fileID: 2176247297519372843}
   m_Layer: 5
   m_Name: PointDetector
   m_TagString: Untagged
@@ -561,71 +599,10 @@ MonoBehaviour:
   _constructorPanel: {fileID: 7653614371303580105}
   _speed: 2500
   _verticalMove: 150
+  _raycastDistance: 150
   _sumQuery: 
-  _notification: {fileID: 2318354598554940590, guid: a664656a668b29b4a97a3954b29e3835, type: 3}
---- !u!58 &4514509887274516721
-CircleCollider2D:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 2066542802754258427}
-  m_Enabled: 1
-  serializedVersion: 3
-  m_Density: 1
-  m_Material: {fileID: 0}
-  m_IncludeLayers:
-    serializedVersion: 2
-    m_Bits: 0
-  m_ExcludeLayers:
-    serializedVersion: 2
-    m_Bits: 0
-  m_LayerOverridePriority: 0
-  m_ForceSendLayers:
-    serializedVersion: 2
-    m_Bits: 4294967295
-  m_ForceReceiveLayers:
-    serializedVersion: 2
-    m_Bits: 4294967295
-  m_ContactCaptureLayers:
-    serializedVersion: 2
-    m_Bits: 4294967295
-  m_CallbackLayers:
-    serializedVersion: 2
-    m_Bits: 4294967295
-  m_IsTrigger: 0
-  m_UsedByEffector: 0
-  m_CompositeOperation: 0
-  m_CompositeOrder: 0
-  m_Offset: {x: 0, y: 0}
-  m_Radius: 150
---- !u!50 &2176247297519372843
-Rigidbody2D:
-  serializedVersion: 5
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 2066542802754258427}
-  m_BodyType: 1
-  m_Simulated: 1
-  m_UseFullKinematicContacts: 0
-  m_UseAutoMass: 0
-  m_Mass: 1
-  m_LinearDamping: 0
-  m_AngularDamping: 0.05
-  m_GravityScale: 1
-  m_Material: {fileID: 0}
-  m_IncludeLayers:
-    serializedVersion: 2
-    m_Bits: 0
-  m_ExcludeLayers:
-    serializedVersion: 2
-    m_Bits: 0
-  m_Interpolate: 0
-  m_SleepingMode: 1
-  m_CollisionDetection: 1
-  m_Constraints: 0
+  _sender: {fileID: 2033738556325751398}
+  _gameSessionData: {fileID: 11400000, guid: b98d53d8b44f28a46ad6676dbc0f20c8, type: 2}
 --- !u!1 &2918895824777463976
 GameObject:
   m_ObjectHideFlags: 0
@@ -798,7 +775,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Text
   m_Material: {fileID: 0}
   m_Color: {r: 1, g: 1, b: 1, a: 1}
-  m_RaycastTarget: 1
+  m_RaycastTarget: 0
   m_RaycastPadding: {x: 0, y: 0, z: 0, w: 0}
   m_Maskable: 1
   m_OnCullStateChanged:

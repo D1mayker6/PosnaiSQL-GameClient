@@ -7,8 +7,8 @@ namespace ui
     public class BlockCounter : MonoBehaviour
     {
         private Text _text;
-
         [SerializeField] private Player _player;
+        private SqlBricksManager _bricksManager;
 
         private void Awake()
         {
@@ -18,16 +18,34 @@ namespace ui
 
         private void Start()
         {
-            LevelManager.Instance.OnDataLoaded += ChangeCounter;
+            var levelManager = FindObjectOfType<LevelManager>();
+            if (levelManager != null)
+            {
+                levelManager.OnDataLoaded += FindBricksManager;
+            }
+        }
+
+        private void FindBricksManager()
+        {
+            _bricksManager = FindObjectOfType<SqlBricksManager>();
+            if (_bricksManager == null)
+            {
+                Debug.LogError("SqlBricksManager не найден!");
+                return;
+            }
+            ChangeCounter(); 
         }
 
         private void ChangeCounter()
         {
-            if (SqlBricksManager.TotalCount == 0) 
-                return;
-            
+            if (_bricksManager == null)
+            {
+                FindBricksManager();
+                if (_bricksManager == null) return;
+            }
+
             var playersBlocks = _player.BlocksCount;
-            _text.text = $"{playersBlocks}/{SqlBricksManager.TotalCount}";
+            _text.text = $"{playersBlocks}/{_bricksManager.TotalCount}";
         }
     }
 }

@@ -1051,11 +1051,8 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: c8095ad4f73c5464cb294a3c16b28ff6, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::SQLManagement.SqlBricksManager
-  _sqlBricks: []
-  _spawnPoints: []
-  _player: {fileID: 0}
   _sqlBrickPrefab: {fileID: 6218949726686772718, guid: d603a238bfe8d3c46ada9fddc9e45fb9, type: 3}
-  _parentObject: {fileID: 0}
+  _gameSessionData: {fileID: 11400000, guid: b98d53d8b44f28a46ad6676dbc0f20c8, type: 2}
 --- !u!1 &6279462643472695542
 GameObject:
   m_ObjectHideFlags: 0

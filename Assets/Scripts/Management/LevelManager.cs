@@ -1,4 +1,3 @@
-using System;
 using System.Collections;
 using LevelObjects;
 using StatisticManagement;
@@ -9,57 +8,80 @@ namespace Management
 {
     public class LevelManager : MonoBehaviour
     {
-        public static LevelManager Instance;
-
         public System.Action OnDataLoaded;
-        [SerializeField] private SqlQueryParser _sqlQueryParser;
-        [SerializeField] private SqlBricksManager _sqlBricksManager;
-        [SerializeField] private GameObject _constructorPrefab;
-        private ShowOption _option;
-        private Statistic _statistic;
-        [SerializeField] private TimerLevel _timerLevel;
+
+        [SerializeField] private SqlBricksManager _sqlBricksManagerPrefab;
+        [SerializeField] private GameObject _constructorCanvasPrefab;
+
+        [Header("Runtime Data")]
+        [SerializeField] private GameSessionSO _gameSessionData;
+
+        private PlayerResult _playerResult;
+        private GameObject _constructorCanvas;
 
         private void Awake()
         {
-            if (Instance != null)
+            gameObject.transform.parent = null;
+            DontDestroyOnLoad(gameObject);
+            SetLevelSettings();
+        }
+
+        private void SetLevelSettings()
+        {
+            Application.targetFrameRate = 60;
+            Cursor.visible = false;
+            Cursor.lockState = CursorLockMode.Locked;
+        }
+
+        public void InitializeManager(PlayerResult playerResult)
+        {
+            var option = _gameSessionData.CurrentOption;
+            Debug.Log($"Запуск варианта #{option.IdOption}");
+
+            _playerResult = playerResult;
+
+            var operators = SqlQueryParser.Parse(option.QueryString);
+
+            if (operators.Count == 0)
             {
-                Destroy(gameObject);
+                Debug.LogError("SQL-запрос пустой или не удалось распарсить!");
                 return;
             }
 
-            gameObject.transform.parent = null;
-            Instance = gameObject.GetComponent<LevelManager>();
-            DontDestroyOnLoad(gameObject);
-            Application.targetFrameRate = 60;
-        }
+            _gameSessionData.SetSqlOperators(operators);
+            Debug.Log($"Распарсено {operators.Count} операторов");
 
-        public void InitializeManager(ShowOption option, Statistic statistic)
-        {
-            Debug.Log($"Запуск варианта # {option.IdOption}");
-            _option = option;
-            _statistic = statistic;
             StartCoroutine(InitializeLevel());
         }
-        
+
         private IEnumerator InitializeLevel()
         {
-            yield return SceneManager.LoadSceneAsync("Level1");
-            var obj = new GameObject("SqlQueryParser");
-            var parser = obj.AddComponent<SqlQueryParser>();
-            Debug.Log(parser);
-            parser.Initialize(_option);
-            if (!parser.CheckOperators())
-                yield return null;
-            Instantiate(_sqlBricksManager);
+            if(_gameSessionData.CurrentOption.NameLocation == "Шёпот листвы")
+                yield return SceneManager.LoadSceneAsync("Scenes/Forest");
+            else
+                yield return SceneManager.LoadSceneAsync("Scenes/Desert");
+
+
+            var bricksManager = Instantiate(_sqlBricksManagerPrefab);
+            bricksManager.OnAllBricksCollected += ShowConstructor;
         }
 
-        public void SetupConstructor()
+        private void ShowConstructor()
         {
-            var spawn = GameObject.FindGameObjectWithTag("ConstructorObject").transform;
-            var obj= Instantiate(_constructorPrefab, spawn.position, Quaternion.identity);
-            obj.GetComponent<ConstructorObject>().Initialize(_option, _statistic, _timerLevel);
-            Destroy(spawn.gameObject);
-            Debug.Log("pepe");
+            Debug.Log("Все блоки собраны! Запуск конструктора...");
+
+            if (_constructorCanvas == null)
+            {
+                _constructorCanvas = Instantiate(_constructorCanvasPrefab);
+                var constructorManager = _constructorCanvas.GetComponentInChildren<ConstructorManager>();
+                
+                // Передаём только runtime-данные
+                constructorManager?.Initialize(_playerResult);
+            }
+            else
+            {
+                _constructorCanvas.SetActive(true);
+            }
         }
     }
 }

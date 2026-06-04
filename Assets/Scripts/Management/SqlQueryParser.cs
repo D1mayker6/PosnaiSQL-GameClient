@@ -1,46 +1,23 @@
 using System;
 using System.Collections.Generic;
-using System.IO;
 using System.Linq;
-using UnityEngine;
 
 namespace Management
 {
-    public class SqlQueryParser : MonoBehaviour
+    public static class SqlQueryParser
     {
-        public static List<string> SqlOperators;
-
-        private string _sqlQuery;
-        
-        private ShowOption _showOption;
-
-        public void Initialize(ShowOption option)
+        public static List<string> Parse(string sqlQuery)
         {
-            _showOption = option;
-            SqlOperators = ParseSqlFile();
-        }
+            if (string.IsNullOrWhiteSpace(sqlQuery))
+                return new List<string>();
 
-        private List<string> ParseSqlFile()
-        {
-            _sqlQuery = _showOption.DecryptedQueryString;
-            return SplitSqlOperators(_sqlQuery);
-        }
+            var separators = new[] { ' ', '\n', '\r', '\t' };
 
-        private List<string> SplitSqlOperators(string sqlQuery)
-        {
-            var separators = new char[]{ ' ', '\n', '\r', '\t' };
-            return sqlQuery.Split(separators, StringSplitOptions.RemoveEmptyEntries)
+            return sqlQuery
+                .Split(separators, StringSplitOptions.RemoveEmptyEntries)
                 .Select(s => s.Trim())
                 .Where(s => !string.IsNullOrEmpty(s))
                 .ToList();
-        }
-
-        public bool CheckOperators()
-        {
-            if (SqlOperators.Count == 0)
-                return false;
-            
-            return true;
         }
     }
 }

@@ -4,7 +4,6 @@ using Constructor;
 using StatisticManagement;
 using ui;
 using UnityEngine;
-using UnityEngine.Events;
 using UnityEngine.UI;
 using Random = UnityEngine.Random;
 
@@ -12,26 +11,66 @@ namespace Management
 {
     public class ConstructorManager : MonoBehaviour
     {
-        [SerializeField] private List<ConstructorBlock> _constructorBlocks;
+        [SerializeField] private List<ConstructorBlock> _constructorBlocks = new();
         [SerializeField] private ConstructorBlock _constructorBlockPrefab;
 
         [SerializeField] private GameObject _parentObject;
-        
         [SerializeField] private RectTransform _constructorPanel;
         [SerializeField] private Button _confirmButton;
-
         [SerializeField] private GameObject _pointDetector;
-        
-        private ShowOption _option;
-        private Statistic _statistic;
 
         [SerializeField] private Button _infoButton;
         [SerializeField] private GameObject _infoWindowPrefab;
 
         [SerializeField] private TimerConstructor _timerConstructor;
 
-        private bool _statusGame = true;
+        [Header("Runtime Data")]
+        [SerializeField] private GameSessionSO _gameSessionData;
         
+        [SerializeField] private ConstructorHelper _constructorHelperPrefab;
+
+        private PlayerResult _playerResult;
+        private bool _statusGame = true;
+
+        public void Initialize(PlayerResult playerResult)
+        {
+            _playerResult = playerResult;
+        }
+
+        private void Start()
+        {
+            if (_gameSessionData == null)
+            {
+                Debug.LogError("GameSessionSO не назначен в инспекторе!");
+                return;
+            }
+
+            SetConstructorSettings();
+            Instantiate(_constructorHelperPrefab);
+            InfoButton();
+            BlockGenerator(_gameSessionData.SqlOperators);
+            _confirmButton.onClick.AddListener(Confirm);
+            _infoButton.onClick.AddListener(InfoButton);
+            _timerConstructor.StartTimer(_gameSessionData.CurrentOption.TimeLimit);
+        }
+
+        private void SetConstructorSettings()
+        {
+            Cursor.lockState = CursorLockMode.None;
+            Cursor.visible = true;
+        }
+
+        private void Update()
+        {
+            // Проверяем только РЕАЛЬНЫЙ timeout, а не остановку таймера
+            if (_timerConstructor.IsTimeout && _statusGame)
+            {
+                _statusGame = false;
+                PopupFactory.Create("Время истекло!", "Запущена принудительная проверка", Color.brown);
+                Lose();
+            }
+        }
+
         private void BlockGenerator(List<string> operators)
         {
             foreach (var op in operators)
@@ -52,46 +91,22 @@ namespace Management
             return _constructorPanel.TransformPoint(localPos);
         }
 
-        public void Initialize(ShowOption option, Statistic statistic)
-        {
-            _option = option;
-            _statistic = statistic;
-        }
-
-        private void Start()
-        {
-            InfoButton();
-            BlockGenerator(SqlQueryParser.SqlOperators);
-            _confirmButton.onClick.AddListener(Confirm);
-            _infoButton.onClick.AddListener(InfoButton);
-            _timerConstructor.StartTimer(_option.TimeLimit);
-        }
-
-        private void Update()
-        {
-            if (!_timerConstructor.IsTick && _statusGame)
-            {
-                _statusGame = _timerConstructor.IsTick;
-                PopupFactory.Create("Время истекло!","Запущена принудительная проверка", Color.brown);
-                Lose();
-            }
-        }
-
         private void Confirm()
         {
+            _timerConstructor.StopTimer();
             _pointDetector.SetActive(true);
-            _pointDetector.GetComponent<QueryDetector>().Initialize(_statistic, Reset);
+            _pointDetector.GetComponent<QueryDetector>().Initialize(_playerResult, _timerConstructor, OnCheckComplete);
             ManageBlocks();
             _confirmButton.gameObject.SetActive(false);
         }
-        
+
         private void Lose()
         {
+            _timerConstructor.StopTimer();
             _pointDetector.SetActive(true);
-            _pointDetector.GetComponent<QueryDetector>().Initialize(_statistic, Application.Quit);
+            _pointDetector.GetComponent<QueryDetector>().Initialize(_playerResult, _timerConstructor, Application.Quit);
             ManageBlocks();
             _confirmButton.gameObject.SetActive(false);
-            Debug.Log("beeee");
         }
 
         private void ManageBlocks()
@@ -103,11 +118,12 @@ namespace Management
         private void InfoButton()
         {
             var obj = Instantiate(_infoWindowPrefab);
-            obj.GetComponent<InfoWindow>().Initialize(_option.DecryptedCondition, _option.NameDatabase);
+            obj.GetComponent<InfoWindow>().Initialize(_gameSessionData.CurrentOption.Condition);
         }
-        
-        public void Reset()
+
+        private void OnCheckComplete()
         {
+            _timerConstructor.ResumeTimer();
             ManageBlocks();
             foreach (var block in _constructorBlocks)
                 block.TextCollected();

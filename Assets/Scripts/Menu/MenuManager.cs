@@ -4,7 +4,6 @@ using System.IO;
 using System.Linq;
 using Management;
 using Newtonsoft.Json;
-using Newtonsoft.Json.Linq;
 using StatisticManagement;
 using ui;
 using UnityEngine;
@@ -15,34 +14,34 @@ namespace Menu
     public class MenuManager : MonoBehaviour
     {
         [SerializeField] private Image _logo;
-        
         [SerializeField] private Text _anyKeyText;
-        
+
         [SerializeField] private InputField _nameInput;
-        [SerializeField] private InputField _surnameInput;
         [SerializeField] private InputField _groupInput;
         [SerializeField] private InputField _optionInput;
-        
+
         [SerializeField] private Button _enterDataButton;
         [SerializeField] private Button _playButton;
-        
+
         [SerializeField] private LevelManager _levelManagerPrefab;
-        
-        
+
+        [Header("Runtime Data")]
+        [SerializeField] private GameSessionSO _gameSessionData;
+
         private bool _isActive;
         private string _name;
-        private string _surname;
         private string _group;
         private int _idOption;
 
         private void Start()
         {
-            _enterDataButton.gameObject.SetActive(true);
-            _enterDataButton.onClick.AddListener(EnterData);
+            _gameSessionData.Clear();
+            
             _enterDataButton.gameObject.SetActive(false);
+            _enterDataButton.onClick.AddListener(EnterData);
         }
 
-        void Update()
+        private void Update()
         {
             if (Input.anyKeyDown && !_isActive)
             {
@@ -56,7 +55,6 @@ namespace Menu
         private void ActivateInputs()
         {
             _nameInput.gameObject.SetActive(true);
-            _surnameInput.gameObject.SetActive(true);
             _groupInput.gameObject.SetActive(true);
             _enterDataButton.gameObject.SetActive(true);
         }
@@ -65,15 +63,15 @@ namespace Menu
         {
             if (!ValidateData())
                 return;
-            
-            _name = _nameInput.text;
-            _surname = _surnameInput.text;
-            _group = _groupInput.text;
+
+            _name = _nameInput.text.Trim();
+            _group = _groupInput.text.Trim();
+
             _nameInput.gameObject.SetActive(false);
-            _surnameInput.gameObject.SetActive(false);
             _groupInput.gameObject.SetActive(false);
             _enterDataButton.onClick.RemoveListener(EnterData);
             _enterDataButton.gameObject.SetActive(false);
+
             _optionInput.gameObject.SetActive(true);
             _playButton.gameObject.SetActive(true);
             _playButton.onClick.AddListener(Play);
@@ -81,64 +79,94 @@ namespace Menu
 
         private void Play()
         {
-                _idOption = int.Parse(_optionInput.text);
-                CheckOption();
-            try
+            if (!int.TryParse(_optionInput.text, out _idOption))
             {
-            }
-            catch
-            {
-                PopupFactory.Create("Ошибка!", "Введите валидные данные!", Color.crimson);
+                PopupFactory.Create("Ошибка!", "Введите номер варианта!", Color.crimson);
+                return;
             }
 
-
-
+            CheckOption();
         }
 
         private void CheckOption()
         {
-            var gamebinPath = File.ReadAllText(Path.Combine(Application.streamingAssetsPath, "gamebin.json"));
-            var obj = JObject.Parse(gamebinPath);
+            string optionDataPath = Path.Combine(Application.dataPath, "..", "OptionData");
 
-            string path = obj["OptionsPath"]!.ToString();
-
-            string[] files = Directory.GetFiles(path, "Options_*.json");
-            if (files.Length > 0)
+            if (!Directory.Exists(optionDataPath))
             {
-                string latest = files.OrderByDescending(f => f).First();
-                string json = File.ReadAllText(latest);
-                var options = JsonConvert.DeserializeObject<List<ShowOption>>(json);
-                var option = options.FirstOrDefault(o => o.IdOption == _idOption);
-                if (option == null)
-                    PopupFactory.Create("Ошибка!", "Вариант не найден!", Color.crimson);
-                Debug.Log($"Вариант № {_idOption} найден!");
-                _playButton.onClick.RemoveListener(Play);
-                StartOption(option);
+                Directory.CreateDirectory(optionDataPath);
+                PopupFactory.Create("Ошибка!",
+                    "Файлы с вариантами не найдены, обратитесь к преподавателю!",
+                    Color.crimson);
+                return;
             }
+
+            string[] files = Directory.GetFiles(optionDataPath, "Export_Option_*.json");
+
+            if (files.Length == 0)
+            {
+                PopupFactory.Create("Ошибка!",
+                    "Файлы с вариантами не найдены, обратитесь к преподавателю!",
+                    Color.crimson);
+                return;
+            }
+
+            string latest = files.OrderByDescending(f => f).First();
+            string json = File.ReadAllText(latest);
+
+            OptionExportData data;
+            try
+            {
+                data = JsonConvert.DeserializeObject<OptionExportData>(json);
+            }
+            catch (Exception ex)
+            {
+                Debug.LogError($"Ошибка парсинга JSON: {ex}");
+                PopupFactory.Create("Ошибка!", "Файл вариантов поврежден!", Color.crimson);
+                return;
+            }
+
+            var options = data?.Options ?? new List<ShowOption>();
+            var option = options.FirstOrDefault(o => o.IdOption == _idOption);
+
+            if (option == null)
+            {
+                PopupFactory.Create("Ошибка!", $"Вариант №{_idOption} не найден!", Color.crimson);
+                return;
+            }
+
+            Debug.Log($"Вариант №{_idOption} найден! GoogleSheet: {data.GoogleSheet}");
+
+            _gameSessionData.Setup(data.GoogleSheet, options, option);
+
+            _playButton.onClick.RemoveListener(Play);
+            StartOption(option);
         }
 
         private void StartOption(ShowOption option)
         {
             var manager = Instantiate(_levelManagerPrefab);
-            var stat = new Statistic();
-            stat.Name = _name;
-            stat.Surname = _surname;
-            stat.Group = _group;
-            stat.IdOption = _idOption;
-            manager.InitializeManager(option, stat);
-          }
-        
+
+            var stat = new PlayerResult
+            {
+                Name = _name,
+                Group = _group,
+                IdOption = _idOption
+            };
+
+            manager.InitializeManager(stat);
+        }
+
         private bool ValidateData()
-        { 
-            var name =  _nameInput.text;
-            var surname = _surnameInput.text;
-            var group = _groupInput.text;
-            if (name != String.Empty && surname != String.Empty && group != String.Empty)
+        {
+            string name = _nameInput.text;
+            string group = _groupInput.text;
+
+            if (!string.IsNullOrWhiteSpace(name) && !string.IsNullOrWhiteSpace(group))
                 return true;
+
             PopupFactory.Create("Ошибка!", "Заполните все поля!", Color.crimson);
             return false;
         }
-
-
     }
 }

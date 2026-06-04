@@ -194,7 +194,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::Constructor.EndPopup
   _title: {fileID: 4883630340625008017}
   _okbutton: {fileID: 1512592059728953052}
-  _canvas: {fileID: 1926879156258394385, guid: 6f93f18bcbdba164caf0f3adc747f7ad, type: 3}
+  _constructor: {fileID: 1926879156258394385, guid: 6f93f18bcbdba164caf0f3adc747f7ad, type: 3}
 --- !u!1 &2371518263088479831
 GameObject:
   m_ObjectHideFlags: 0

@@ -118,6 +118,7 @@ MonoBehaviour:
   _condition: {fileID: 3839043177473004718}
   _schema: {fileID: 2794789336145711221}
   _exitButton: {fileID: 1040788732101268757}
+  _gameSessionData: {fileID: 11400000, guid: b98d53d8b44f28a46ad6676dbc0f20c8, type: 2}
 --- !u!1 &3746511089964537992
 GameObject:
   m_ObjectHideFlags: 0

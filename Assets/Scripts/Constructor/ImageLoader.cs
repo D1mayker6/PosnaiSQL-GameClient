@@ -1,35 +1,34 @@
-using System;
-using System.IO;
-using Newtonsoft.Json.Linq;
 using UnityEngine;
 
-namespace Constructor
+public static class ImageLoader
 {
-    public class ImageLoader
+    public static Sprite LoadImageFromBase64(string base64String)
     {
-        private string LoadImagePath()
+        if (string.IsNullOrEmpty(base64String) || base64String == "NULL")
+            return null;
+
+        try
         {
-            var gamebinPath = File.ReadAllText(Path.Combine(Application.streamingAssetsPath, "gamebin.json"));
-            var obj = JObject.Parse(gamebinPath);
-            return obj["DatabaseImagesPath"]!.ToString();
-        }
-        
-        public Sprite LoadImage(string databaseName)
-        {
-            var path = Path.Combine(this.LoadImagePath(), databaseName + "_schema.png");
-            if (!File.Exists(path))
+            byte[] imageData = System.Convert.FromBase64String(base64String);
+
+            if (imageData.Length == 0)
+            {
+                Debug.LogWarning("Base64 данные пусты!");
                 return null;
-            
-            var array = File.ReadAllBytes(path);
-            if (array.Length == 0)
-                return null;
-            
-            var texture2D = new Texture2D(2, 2);
-            texture2D.LoadImage(array);
+            }
+
+            var texture2D = new Texture2D(2, 2, TextureFormat.RGBA32, false);
+            texture2D.LoadImage(imageData);
+
             return Sprite.Create(
                 texture2D,
                 new Rect(0f, 0f, texture2D.width, texture2D.height),
                 new Vector2(0.5f, 0.5f));
+        }
+        catch (System.Exception ex)
+        {
+            Debug.LogError($"Ошибка при загрузке изображения из Base64: {ex.Message}");
+            return null;
         }
     }
 }
