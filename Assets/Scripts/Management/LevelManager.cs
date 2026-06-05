@@ -10,7 +10,8 @@ namespace Management
     {
         public System.Action OnDataLoaded;
 
-        [SerializeField] private SqlBricksManager _sqlBricksManagerPrefab;
+        [SerializeField] private SqlBricksManager _sqlBricksManagerForestPrefab;
+        [SerializeField] private SqlBricksManager _sqlBricksManagerDesertPrefab;
         [SerializeField] private GameObject _constructorCanvasPrefab;
 
         [Header("Runtime Data")]
@@ -23,15 +24,9 @@ namespace Management
         {
             gameObject.transform.parent = null;
             DontDestroyOnLoad(gameObject);
-            SetLevelSettings();
         }
 
-        private void SetLevelSettings()
-        {
-            Application.targetFrameRate = 60;
-            Cursor.visible = false;
-            Cursor.lockState = CursorLockMode.Locked;
-        }
+
 
         public void InitializeManager(PlayerResult playerResult)
         {
@@ -56,14 +51,20 @@ namespace Management
 
         private IEnumerator InitializeLevel()
         {
-            if(_gameSessionData.CurrentOption.NameLocation == "Шёпот листвы")
+            if (_gameSessionData.CurrentOption.NameLocation == "Шёпот листвы")
+            {
                 yield return SceneManager.LoadSceneAsync("Scenes/Forest");
-            else
+                var bricksManager = Instantiate(_sqlBricksManagerForestPrefab);
+                bricksManager.OnAllBricksCollected += ShowConstructor;
+            }
+            else if (_gameSessionData.CurrentOption.NameLocation == "Знойная пустыня")
+            {
                 yield return SceneManager.LoadSceneAsync("Scenes/Desert");
+                var bricksManager = Instantiate(_sqlBricksManagerDesertPrefab,new Vector3(-28f,17.3f,0),Quaternion.identity);
+                bricksManager.OnAllBricksCollected += ShowConstructor;
+            }
 
 
-            var bricksManager = Instantiate(_sqlBricksManagerPrefab);
-            bricksManager.OnAllBricksCollected += ShowConstructor;
         }
 
         private void ShowConstructor()
@@ -75,7 +76,6 @@ namespace Management
                 _constructorCanvas = Instantiate(_constructorCanvasPrefab);
                 var constructorManager = _constructorCanvas.GetComponentInChildren<ConstructorManager>();
                 
-                // Передаём только runtime-данные
                 constructorManager?.Initialize(_playerResult);
             }
             else

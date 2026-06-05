@@ -14,11 +14,19 @@ public class LevelHelper : MonoBehaviour
         _blockCounter.SetActive(false);
         _beginButton.onClick.AddListener(Begin);
     }
+    
+    private void SetLevelSettings()
+    {
+        Application.targetFrameRate = 60;
+        Cursor.visible = false;
+        Cursor.lockState = CursorLockMode.Locked;
+    }
 
     private void Begin()
     {
         gameObject.SetActive(false);
         _player.enabled = true;
         _blockCounter.SetActive(true);
+        SetLevelSettings();
     }
 }

@@ -12,6 +12,13 @@ namespace ui
             _timer = FindAnyObjectByType<TimerConstructor>();
             _timer.StopTimer();
             _beginButton.onClick.AddListener(Begin);
+            SetConstructorSettings();
+        }
+        
+        private void SetConstructorSettings()
+        {
+            Cursor.lockState = CursorLockMode.None;
+            Cursor.visible = true;
         }
 
         private void Begin()

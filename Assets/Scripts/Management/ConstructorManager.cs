@@ -45,7 +45,6 @@ namespace Management
                 return;
             }
 
-            SetConstructorSettings();
             Instantiate(_constructorHelperPrefab);
             InfoButton();
             BlockGenerator(_gameSessionData.SqlOperators);
@@ -54,15 +53,8 @@ namespace Management
             _timerConstructor.StartTimer(_gameSessionData.CurrentOption.TimeLimit);
         }
 
-        private void SetConstructorSettings()
-        {
-            Cursor.lockState = CursorLockMode.None;
-            Cursor.visible = true;
-        }
-
         private void Update()
         {
-            // Проверяем только РЕАЛЬНЫЙ timeout, а не остановку таймера
             if (_timerConstructor.IsTimeout && _statusGame)
             {
                 _statusGame = false;
